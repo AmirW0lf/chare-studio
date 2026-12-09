@@ -1,0 +1,10 @@
+{
+  "name": "khanehsaz",
+  "version": "2.0.0",
+  "private": true,
+  "description": "خانه‌ساز — فروشگاه مبلمان و استودیو چیدمان سه‌بعدی",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  }
+}
