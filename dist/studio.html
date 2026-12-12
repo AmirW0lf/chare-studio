@@ -200,7 +200,13 @@
     <figcaption>نسخهٔ هوش مصنوعی</figcaption>
   </figure>
   <div class="ai-key-row" id="ai-key-row" hidden>
-    <input id="ai-key" type="password" autocomplete="off" placeholder="کلید Pollinations (sk_...)">
+    <input id="ai-key" type="password" autocomplete="off" placeholder="کلید Pollinations (شروع با sk_ یا pk_)">
+    <select id="ai-model">
+      <option value="kontext" selected>Kontext (ویرایش وفاق به صحنه)</option>
+      <option value="seedream">Seedream</option>
+      <option value="nanobanana">Nano Banana</option>
+      <option value="tongyi-mai/z-image-turbo">Z-Image Turbo (سریع)</option>
+    </select>
     <button id="ai-key-save" class="outline">ذخیره کلید</button>
     <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">دریافت کلید رایگان</a>
   </div>
@@ -215,7 +221,7 @@
 <script src="vendor/babylon.js"></script>
 <script src="vendor/loaders.js"></script>
 <script src="catalog.js?v=3"></script>
-<script src="app.js?v=builder18"></script>
+<script src="app.js?v=builder19"></script>
 <script>
 document.getElementById("catalog-toggle").addEventListener("click", () => {
   const panel = document.getElementById("catalog-panel");

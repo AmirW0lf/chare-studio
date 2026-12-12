@@ -1167,6 +1167,7 @@ function start() {
   /* ویرایش ابری رندر با هوش مصنوعی (img2img) */
   async function aiEnhance(src,key) {
     const caption=el("render-caption");
+    const model=localStorage.getItem("chare-ai-model")||"kontext";
     try {
       caption.textContent="در حال آپلود رندر برای هوش مصنوعی…";
       const blob=await (await fetch(src)).blob();
@@ -1176,18 +1177,25 @@ function start() {
       const page=up && up.data && up.data.url;
       if(!page) throw new Error("آپلود ناموفق");
       const direct=page.replace("tmpfiles.org/","tmpfiles.org/dl/");
-      caption.textContent="هوش مصنوعی در حال بازسازی نور و کیفیت تصویر… (حدود یک دقیقه)";
+      caption.textContent="هوش مصنوعی در حال بازسازی نور و کیفیت تصویر… (ممکن است تا چند دقیقه طول بکشد)";
       const prompt=encodeURIComponent("professional interior design photograph, warm natural daylight, soft realistic shadows, balanced exposure, architectural magazine quality, photorealistic, keep the same furniture layout");
       const img=el("render-result");
       const w=Math.min(1280,img.naturalWidth||1280);
       const h=Math.round(w*(img.naturalHeight||900)/(img.naturalWidth||1280));
       const url="https://gen.pollinations.ai/image/"+prompt+
-        "?image="+encodeURIComponent(direct)+"&model=kontext&width="+w+"&height="+h+"&nologo=true";
-      const res=await fetch(url,{headers:{Authorization:"Bearer "+key}});
+        "?image="+encodeURIComponent(direct)+"&model="+encodeURIComponent(model)+
+        "&width="+w+"&height="+h+"&nologo=true";
+      /* مهلت ۴ دقیقه‌ای تا درخواست معلق نماند */
+      const ctrl=new AbortController();
+      const timer=setTimeout(()=>ctrl.abort(),240000);
+      let res;
+      try {
+        res=await fetch(url,{headers:{Authorization:"Bearer "+key},signal:ctrl.signal});
+      } finally { clearTimeout(timer); }
       if(res.status===401||res.status===403) {
         localStorage.removeItem("chare-pollen-key");
         el("ai-key-row").hidden=false;
-        throw new Error("کلید نامعتبر است");
+        throw new Error("کلید نامعتبر است؛ کلید باید با sk_ یا pk_ شروع شود (نه نام مدل)");
       }
       if(!res.ok) throw new Error("خطای "+res.status);
       const outUrl=URL.createObjectURL(await res.blob());
@@ -1197,7 +1205,9 @@ function start() {
       dl.href=outUrl; dl.hidden=false;
       caption.textContent="نسخهٔ هوش مصنوعی آماده است.";
     } catch(e) {
-      caption.textContent="ویرایش ابری ناموفق بود: "+e.message+". دوباره تلاش کنید یا کلید را بررسی کنید.";
+      const msg=e.name==="AbortError"?"مهلت درخواست تمام شد (بیش از ۴ دقیقه). دوباره تلاش کنید.":
+        e.message==="Failed to fetch"?"اتصال به سرویس برقرار نشد؛ اینترنت یا فیلترشکن را بررسی کنید.":e.message;
+      caption.textContent="ویرایش ابری ناموفق بود: "+msg;
     }
   }
   el("render-ai").onclick=()=>{
@@ -1206,15 +1216,22 @@ function start() {
     const key=localStorage.getItem("chare-pollen-key");
     if(!key) {
       el("ai-key-row").hidden=false;
-      el("render-caption").textContent="برای ویرایش ابری با هوش مصنوعی یک کلید رایگان Pollinations لازم است؛ از پیوند بالا بگیرید و اینجا بچسبانید.";
+      el("render-caption").textContent="برای ویرایش ابری با هوش مصنوعی یک کلید رایگان Pollinations لازم است؛ از پیوند بالا بگیرید و اینجا بچسبانید (کلید با sk_ یا pk_ شروع می‌شود).";
       el("ai-key").focus();
       return;
     }
     aiEnhance(src,key);
   };
+  /* مقدار ذخیره‌شدهٔ مدل را نشان بده */
+  el("ai-model").value=localStorage.getItem("chare-ai-model")||"kontext";
+  el("ai-model").onchange=()=>localStorage.setItem("chare-ai-model",el("ai-model").value);
   el("ai-key-save").onclick=()=>{
     const value=el("ai-key").value.trim();
-    if(!value) return;
+    if(!/^(sk_|pk_)/.test(value)) {
+      el("render-caption").textContent="این مقدار کلید نیست؛ کلید Pollinations با sk_ یا pk_ شروع می‌شود (مثلاً sk_1a2b3c...). از enter.pollinations.ai بگیرید.";
+      el("ai-key").select();
+      return;
+    }
     localStorage.setItem("chare-pollen-key",value);
     el("ai-key").value="";
     el("ai-key-row").hidden=true;
