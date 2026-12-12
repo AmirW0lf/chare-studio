@@ -595,6 +595,15 @@ canvas[hidden] { display: none; }
 #fly-mode[aria-pressed="true"] {
   background: var(--green); color: #fff; border-color: var(--green);
 }
+/* ردیف کلید هوش مصنوعی */
+.ai-key-row {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 14px; padding: 12px 14px;
+  background: var(--ivory); border: 1px dashed var(--line); border-radius: var(--r-sm);
+}
+.ai-key-row input { flex: 1; min-width: 200px; }
+.ai-key-row button { width: auto; }
+.ai-key-row a { color: var(--green); font-size: .85rem; font-weight: 700; }
 #scan-drop {
   border: 1.5px dashed var(--line-strong);
   border-radius: 14px;

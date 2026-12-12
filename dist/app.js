@@ -297,6 +297,7 @@ function start() {
         const map = new B.Texture("media/"+name+"-"+suffix+".jpg", scene);
         map.uScale = map.vScale = tiling;
         map.gammaSpace = !linear;
+        map.anisotropicFilteringLevel = 8;
         return map;
       };
       mat.albedoTexture = texture("diffuse");
@@ -677,7 +678,7 @@ function start() {
       for (const {room,x,z} of placed) {
         const {width:w,depth:d}=room;
         box("floor",w,.12,d,x,-.06,z,floorMaterialFor(room.floorFinish || (room.bath?"tile":"oak"))).metadata={studioFloor:{room}};
-        if(room.roof && showRoofs) box("roof",w+.16,.16,d+.16,x,2.78,z,m.roof);
+        if(showRoofs && room.roof!==false) box("ceiling",w+.16,.16,d+.16,x,2.78,z,m.ceiling,0,false,{cx,cz});
         if(room.bath) {
           box("vanity",.65,.84,.42,x-w/2+.46,.42,z+d/2-.36,m.vanity);
           box("basin",.55,.12,.39,x-w/2+.46,.9,z+d/2-.36,m.tile);
@@ -769,6 +770,7 @@ function start() {
       const mat=new B.PBRMaterial(name,scene);
       const map=new B.Texture("media/"+file,scene);
       map.uScale=map.vScale=tiling;
+      map.anisotropicFilteringLevel=8;
       mat.albedoTexture=map;
       mat.metallic=0;
       mat.roughness=roughness;
@@ -795,6 +797,9 @@ function start() {
     m.slidingDoor=material("sliding door","#d7ddcf");
     m.tile=material("porcelain","#dee9e7");
     m.roof=material("roof","#9f5e42");
+    /* سقف گچی روشن با UV جهانی هم‌تراز با دیوارها */
+    m.ceiling=surface("white_plaster_02",1.6);
+    m.ceiling.albedoColor=B.Color3.FromHexString("#f5f1e8");
     m.vanity=material("vanity","#967555");
     m.glass = material("glass","#a7d7d9");
     m.glass.alpha = .43;
@@ -908,6 +913,8 @@ function start() {
       status("در حال رندر باکیفیت…");
       const dialog=el("render-dialog");
       el("render-result").removeAttribute("src");
+      el("render-ai-stage").hidden=true;
+      el("render-ai-download").hidden=true;
       el("render-caption").textContent="در حال رندر…";
       if(!dialog.open) dialog.showModal();
       scene.executeWhenReady(()=>{
@@ -1027,7 +1034,7 @@ function start() {
         }
         ctx.restore();
       }
-      const roomTitle=room.name+(room.roof?" · سقف‌دار":"");
+      const roomTitle=room.name+(room.roof!==false?" · سقف‌دار":"");
       ctx.font=".24px sans-serif";
       const titleWidth=Math.min(ctx.measureText(roomTitle).width+.36,w+.5);
       ctx.beginPath();
@@ -1157,6 +1164,62 @@ function start() {
   el("render-shot").onclick=()=>renderShot();
   el("close-render").onclick=()=>el("render-dialog").close();
   el("render-again").onclick=()=>renderShot();
+  /* ویرایش ابری رندر با هوش مصنوعی (img2img) */
+  async function aiEnhance(src,key) {
+    const caption=el("render-caption");
+    try {
+      caption.textContent="در حال آپلود رندر برای هوش مصنوعی…";
+      const blob=await (await fetch(src)).blob();
+      const form=new FormData();
+      form.append("file",blob,"render.png");
+      const up=await (await fetch("https://tmpfiles.org/api/v1/upload",{method:"POST",body:form})).json();
+      const page=up && up.data && up.data.url;
+      if(!page) throw new Error("آپلود ناموفق");
+      const direct=page.replace("tmpfiles.org/","tmpfiles.org/dl/");
+      caption.textContent="هوش مصنوعی در حال بازسازی نور و کیفیت تصویر… (حدود یک دقیقه)";
+      const prompt=encodeURIComponent("professional interior design photograph, warm natural daylight, soft realistic shadows, balanced exposure, architectural magazine quality, photorealistic, keep the same furniture layout");
+      const img=el("render-result");
+      const w=Math.min(1280,img.naturalWidth||1280);
+      const h=Math.round(w*(img.naturalHeight||900)/(img.naturalWidth||1280));
+      const url="https://gen.pollinations.ai/image/"+prompt+
+        "?image="+encodeURIComponent(direct)+"&model=kontext&width="+w+"&height="+h+"&nologo=true";
+      const res=await fetch(url,{headers:{Authorization:"Bearer "+key}});
+      if(res.status===401||res.status===403) {
+        localStorage.removeItem("chare-pollen-key");
+        el("ai-key-row").hidden=false;
+        throw new Error("کلید نامعتبر است");
+      }
+      if(!res.ok) throw new Error("خطای "+res.status);
+      const outUrl=URL.createObjectURL(await res.blob());
+      el("render-ai-result").src=outUrl;
+      el("render-ai-stage").hidden=false;
+      const dl=el("render-ai-download");
+      dl.href=outUrl; dl.hidden=false;
+      caption.textContent="نسخهٔ هوش مصنوعی آماده است.";
+    } catch(e) {
+      caption.textContent="ویرایش ابری ناموفق بود: "+e.message+". دوباره تلاش کنید یا کلید را بررسی کنید.";
+    }
+  }
+  el("render-ai").onclick=()=>{
+    const src=el("render-download").href;
+    if(!src.startsWith("data:")) {el("render-caption").textContent="ابتدا رندر بگیرید.";return;}
+    const key=localStorage.getItem("chare-pollen-key");
+    if(!key) {
+      el("ai-key-row").hidden=false;
+      el("render-caption").textContent="برای ویرایش ابری با هوش مصنوعی یک کلید رایگان Pollinations لازم است؛ از پیوند بالا بگیرید و اینجا بچسبانید.";
+      el("ai-key").focus();
+      return;
+    }
+    aiEnhance(src,key);
+  };
+  el("ai-key-save").onclick=()=>{
+    const value=el("ai-key").value.trim();
+    if(!value) return;
+    localStorage.setItem("chare-pollen-key",value);
+    el("ai-key").value="";
+    el("ai-key-row").hidden=true;
+    el("render-ai").click();
+  };
   const selected = () => state.items.find(item=>String(item.id)===el("items").value);
   function fields() {
     const item=selected();
@@ -1451,7 +1514,7 @@ function start() {
     if(isOpeningTool()) { placeOpening(point); return; }
     if(buildTool==="roof") {
       if(!target) { status("داخل یک اتاق بزنید."); return; }
-      const room=target.room,previous=room.roof;
+      const room=target.room,previous=room.roof!==false;
       room.roof=!previous; remember(()=>{room.roof=previous;});
       status(room.roof?"سقف تخت اضافه شد.":"سقف برداشته شد."); redraw(); return;
     }

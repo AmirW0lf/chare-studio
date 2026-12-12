@@ -195,8 +195,19 @@
     <img id="render-result" alt="رندر نهایی صحنهٔ سه‌بعدی">
     <figcaption id="render-caption">در حال رندر…</figcaption>
   </figure>
+  <figure class="render-stage" id="render-ai-stage" hidden>
+    <img id="render-ai-result" alt="نسخهٔ بهبودیافته با هوش مصنوعی">
+    <figcaption>نسخهٔ هوش مصنوعی</figcaption>
+  </figure>
+  <div class="ai-key-row" id="ai-key-row" hidden>
+    <input id="ai-key" type="password" autocomplete="off" placeholder="کلید Pollinations (sk_...)">
+    <button id="ai-key-save" class="outline">ذخیره کلید</button>
+    <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">دریافت کلید رایگان</a>
+  </div>
   <div class="scan-actions">
     <button id="render-again" class="outline">رندر دوباره</button>
+    <button id="render-ai" class="outline">ویرایش با هوش مصنوعی</button>
+    <a id="render-ai-download" class="button-link" download="chare-render-ai.jpg" href="#" hidden>دانلود نسخهٔ AI</a>
     <a id="render-download" class="primary button-link" download="chare-render.png" href="#">دانلود تصویر</a>
   </div>
 </dialog>
@@ -204,7 +215,7 @@
 <script src="vendor/babylon.js"></script>
 <script src="vendor/loaders.js"></script>
 <script src="catalog.js?v=3"></script>
-<script src="app.js?v=builder17"></script>
+<script src="app.js?v=builder18"></script>
 <script>
 document.getElementById("catalog-toggle").addEventListener("click", () => {
   const panel = document.getElementById("catalog-panel");
