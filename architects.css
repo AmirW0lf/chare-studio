@@ -1,0 +1,219 @@
+/* =====================================================
+   چاره — صفحهٔ معماران (به همراه shop.css)
+   ===================================================== */
+
+/* قهرمان */
+.arch-hero {
+  background:
+    radial-gradient(700px 320px at 88% -80px, rgb(226 193 141 / .16), transparent 60%),
+    linear-gradient(150deg, var(--green-strong), var(--green) 60%, var(--olive));
+  color: #fff8eb;
+}
+.arch-hero-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 60px);
+  padding-block: clamp(40px, 6vw, 84px);
+}
+.arch-hero h1 { font-size: clamp(2rem, 4.2vw, 3.6rem); font-weight: 700; line-height: 1.3; }
+.arch-hero p:not(.eyebrow) { margin-block: 14px 24px; color: rgb(255 248 235 / .85); max-width: 56ch; }
+.arch-hero .actions { gap: 10px; }
+.arch-hero .outline.light {
+  background: transparent;
+  border-color: rgb(255 248 235 / .45);
+  color: #fff8eb;
+}
+.arch-hero .outline.light:hover { background: rgb(255 248 235 / .14); border-color: #fff8eb; }
+
+.arch-stats {
+  display: grid;
+  gap: 10px;
+}
+.arch-stats div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: rgb(255 248 235 / .08);
+  border: 1px solid rgb(255 248 235 / .22);
+  border-radius: var(--r-md);
+}
+.arch-stats strong { font-size: 1.7rem; color: var(--gold); }
+.arch-stats span { font-size: .9rem; color: rgb(255 248 235 / .8); }
+
+/* مراحل */
+.steps { padding-block: 44px 8px; }
+.steps h2 { margin-bottom: 18px; }
+.steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.steps-grid article {
+  position: relative;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.step-no {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 12px;
+}
+.steps-grid h3 { margin: 0 0 6px; font-size: 1.08rem; }
+.steps-grid p { margin: 0; color: var(--muted); font-size: .92rem; }
+
+/* فهرست معماران */
+.architects { padding-block: 36px 20px; }
+.architects .heading { margin-bottom: 20px; }
+.arch-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.arch-card {
+  display: grid;
+  gap: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.arch-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+.arch-top { display: flex; gap: 14px; align-items: start; }
+.arch-avatar {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 2px solid var(--gold-soft, #e2c18d);
+  box-shadow: 0 2px 8px rgba(29, 61, 43, .18);
+  background: var(--green);
+}
+.arch-card h3 { margin: 0; font-size: 1.1rem; display: flex; align-items: center; gap: 6px; }
+.verified { width: 1.05rem; height: 1.05rem; color: var(--brass); }
+.arch-card p { margin: 0; font-size: .86rem; color: var(--muted); }
+.arch-meta { margin-top: 3px !important; }
+.stars { color: var(--brass); letter-spacing: 1px; }
+.arch-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.arch-tags span {
+  font-size: .76rem;
+  font-weight: 700;
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  color: var(--olive);
+}
+.arch-portfolio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.arch-portfolio img {
+  width: 100%;
+  aspect-ratio: 1.25;
+  object-fit: cover;
+  border-radius: var(--r-sm);
+}
+.arch-card .outline { justify-self: start; min-height: 40px; font-size: .85rem; }
+
+/* پنل‌های فرم */
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding-block: 16px 48px;
+  align-items: start;
+}
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 22px;
+  scroll-margin-top: 96px;
+}
+.panel h2 { font-size: 1.4rem; margin-bottom: 6px; }
+.panel-sub { color: var(--muted); font-size: .9rem; margin-bottom: 14px; }
+.panel form { display: grid; gap: 12px; }
+.panel .row { display: flex; gap: 10px; }
+.panel .row > * { flex: 1; min-width: 0; }
+.panel label { display: grid; gap: 5px; font-size: .88rem; font-weight: 700; color: #3c3c34; }
+.panel input, .panel select, .panel textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  font: inherit;
+}
+.panel textarea { resize: vertical; line-height: 1.7; }
+.panel input:focus, .panel select:focus, .panel textarea:focus {
+  outline: none;
+  border-color: var(--green);
+  box-shadow: var(--ring);
+}
+.panel output { font-size: .87rem; color: var(--green); font-weight: 700; }
+.panel output:empty { display: none; }
+
+/* کارت وضعیت و نشان‌ها */
+.status-card {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 18px;
+}
+.status-card h3 { margin: 0; font-size: 1.15rem; }
+.status-card p { margin: 0; font-size: .9rem; color: var(--muted); }
+.status-card .ref { color: var(--ink); font-weight: 700; }
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .76rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+}
+.badge.pending { background: #f6ecd4; color: #7d5a1d; border: 1px solid #e3cd97; }
+
+/* فهرست گیک‌ها */
+.gig-list-title { margin: 18px 0 4px; font-size: 1rem; }
+.gig-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.gig-row:last-child { border-bottom: 0; }
+.gig-row p { margin: 2px 0 0; font-size: .84rem; color: var(--muted); }
+.gig-note { font-style: italic; }
+.gig-side { display: grid; gap: 6px; justify-items: end; flex: none; }
+.gig-side .outline { min-height: 34px; padding-inline: 12px; font-size: .8rem; }
+
+/* ناوبری فعال */
+nav a[aria-current="page"] { text-decoration-color: currentColor; color: var(--green); }
+
+/* واکنش‌گرایی */
+@media (max-width: 900px) {
+  .arch-hero-inner { grid-template-columns: 1fr; }
+  .arch-stats { grid-template-columns: repeat(3, 1fr); }
+  .arch-stats div { display: grid; gap: 2px; justify-items: start; }
+  .arch-grid, .panels { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .steps-grid { grid-template-columns: 1fr; }
+  .panel .row { flex-direction: column; gap: 12px; }
+  .arch-stats { grid-template-columns: 1fr; }
+}

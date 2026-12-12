@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 25 336 336" role="img" aria-labelledby="logo-title">
+<title id="logo-title">نشان طاق چاره</title>
+<defs>
+  <linearGradient id="deep" x2=".92" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#10291e"/><stop offset="1" stop-color="#254833"/></linearGradient>
+  <linearGradient id="rim" x1="0" y1=".15" x2="1" y2=".7"><stop stop-color="#ad823a"/><stop offset=".28" stop-color="#f3d68c"/><stop offset=".58" stop-color="#d7ab53"/><stop offset="1" stop-color="#8b682e"/></linearGradient>
+  <linearGradient id="door" x1="0" x2="1" y2=".25"><stop stop-color="#9a7c41"/><stop offset=".68" stop-color="#655e35"/><stop offset="1" stop-color="#4c492d"/></linearGradient>
+</defs>
+<path fill="url(#deep)" d="M36 357V158C36 86 96 31 172 31s136 55 136 127v199l-134-41z"/>
+<path fill="url(#door)" d="M175 316V199q0-16 12-27c21-19 58-31 93-39l15 14v205z"/>
+<g fill="none" stroke-linecap="round">
+ <path stroke="#092417" stroke-opacity=".52" stroke-width="4" d="M186 319v-122q0-7 6-13m8 139V183m14 145V174m15 157V165m15 171V157m15 184V150m15 195V145"/>
+ <path stroke="#d9af61" stroke-opacity=".66" stroke-width="3.5" d="M180 316V201m14 118V188m13 136V178m14 150V170m15 163V163m15 175V155m16 188V149"/>
+ <path stroke="#c8a361" stroke-opacity=".55" stroke-width="3" d="M186 177q33-28 93-41"/>
+</g>
+<path fill="none" stroke="#ab945f" stroke-width="3" stroke-opacity=".55" d="M41 351V159C41 91 100 37 172 37s130 54 130 122v192"/>
+<path fill="none" stroke="url(#rim)" stroke-width="10" d="M60 350V159C60 99 110 54 172 54s112 45 112 105v191"/>
+<path fill="none" stroke="#f8dc99" stroke-opacity=".7" stroke-width="1.5" d="M56 351V159C56 98 108 50 172 50s116 48 116 109v192"/>
+<circle cx="143" cy="232" r="5" fill="#d4ad61" fill-opacity=".62"/>
+</svg>

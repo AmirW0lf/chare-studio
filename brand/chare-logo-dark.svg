@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="34 27 688 334" role="img" aria-labelledby="logo-title">
+<title id="logo-title">چاره — chare</title>
+<defs>
+  <linearGradient id="deep" x2=".92" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#10291e"/><stop offset="1" stop-color="#254833"/></linearGradient>
+  <linearGradient id="rim" x1="0" y1=".15" x2="1" y2=".7"><stop stop-color="#ad823a"/><stop offset=".28" stop-color="#f3d68c"/><stop offset=".58" stop-color="#d7ab53"/><stop offset="1" stop-color="#8b682e"/></linearGradient>
+  <linearGradient id="door" x1="0" x2="1" y2=".25"><stop stop-color="#9a7c41"/><stop offset=".68" stop-color="#655e35"/><stop offset="1" stop-color="#4c492d"/></linearGradient>
+</defs>
+<path fill="url(#deep)" d="M36 357V158C36 86 96 31 172 31s136 55 136 127v199l-134-41z"/>
+<path fill="url(#door)" d="M175 316V199q0-16 12-27c21-19 58-31 93-39l15 14v205z"/>
+<g fill="none" stroke-linecap="round">
+ <path stroke="#092417" stroke-opacity=".52" stroke-width="4" d="M186 319v-122q0-7 6-13m8 139V183m14 145V174m15 157V165m15 171V157m15 184V150m15 195V145"/>
+ <path stroke="#d9af61" stroke-opacity=".66" stroke-width="3.5" d="M180 316V201m14 118V188m13 136V178m14 150V170m15 163V163m15 175V155m16 188V149"/>
+ <path stroke="#c8a361" stroke-opacity=".55" stroke-width="3" d="M186 177q33-28 93-41"/>
+</g>
+<path fill="none" stroke="#ab945f" stroke-width="3" stroke-opacity=".55" d="M41 351V159C41 91 100 37 172 37s130 54 130 122v192"/>
+<path fill="none" stroke="url(#rim)" stroke-width="10" d="M60 350V159C60 99 110 54 172 54s112 45 112 105v191"/>
+<path fill="none" stroke="#f8dc99" stroke-opacity=".7" stroke-width="1.5" d="M56 351V159C56 98 108 50 172 50s116 48 116 109v192"/>
+<circle cx="143" cy="232" r="5" fill="#d4ad61" fill-opacity=".62"/>
+<g id="wordmark" fill="#FAF5EB">
+ <!-- Outlines redrawn from the reference, not live type. -->
+ <path d="M542 61l23-6v82c0 14 7 19 20 19h31c19 0 37-6 55-14l7-5c-13-7-24-14-34-14-9 0-15 4-18 13l-22-2c4-24 18-38 40-38 16 0 34 11 51 18l22 7-6 27-23 3c-23 17-49 30-79 30h-34c-22 0-35-13-35-35z"/>
+ <path d="M506 120l19-4c7 18 8 36 1 53-8 21-26 44-44 53l-21-4 5-15c15-7 28-24 36-41 5-12 5-24 0-37z"/>
+ <path fill-rule="evenodd" d="M439 97c8 1 19 12 27 25 6 10 12 23 12 34 0 19-16 28-37 28-21 0-34-11-34-28 0-17 9-36 20-52 4-5 8-8 12-7zm1 28c-6 7-12 18-12 25 0 5 5 8 13 8 9 0 15-3 15-8-1-7-9-18-16-25z"/>
+ <path d="M632 191l13 12-13 14-13-14zm33 0 14 12-14 14-13-14zm-16 23 14 13-14 14-14-14z"/>
+ <!-- Latin chare: complete vector letterforms. -->
+ <path d="M453 288c-4-7-9-10-16-10-13 0-21 9-21 24s8 24 21 24c8 0 13-4 17-10l8 5c-5 9-14 14-25 14-19 0-31-13-31-33s12-33 31-33c11 0 20 5 25 14z"/>
+ <path d="M471 246h11v31c4-5 11-8 19-8 14 0 23 9 23 25v40h-11v-39c0-11-5-17-15-17-9 0-16 7-16 18v38h-11z"/>
+ <path fill-rule="evenodd" d="M539 281c5-8 13-12 25-12 16 0 25 9 25 23v30q0 6 5 6v7h-6q-8 0-9-8c-5 5-12 8-21 8-13 0-22-7-22-19 0-13 10-20 28-20h15v-4c0-9-5-14-15-14-8 0-13 3-17 9zm40 23h-15c-12 0-18 4-18 11 0 7 5 11 14 11 11 0 19-7 19-16z"/>
+ <path d="M608 270h10v10c5-8 12-11 22-11h7v10h-7c-13 0-21 9-21 22v33h-11z"/>
+ <path fill-rule="evenodd" d="M684 269c19 0 31 13 31 33v3h-51c1 13 9 21 22 21 9 0 15-4 20-11l8 5c-6 10-16 15-28 15-20 0-33-13-33-33 0-19 12-33 31-33zm0 9c-10 0-18 7-20 18h40c-2-11-9-18-20-18z"/>
+</g>
+</svg>

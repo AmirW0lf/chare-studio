@@ -1,0 +1,157 @@
+/* =====================================================
+   چاره — سیستم طراحی مشترک
+   بر اساس توکن‌های طرح ۰۹ (tokens.json)
+   ===================================================== */
+
+@font-face {
+  font-family: "Chare Arabic";
+  src: url("media/studio.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Chare Arabic";
+  src: url("media/studio-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Vazirmatn;
+  src: url("media/vazirmatn.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* پالت چاره */
+  --green: #1d3d2b;
+  --green-strong: #142c1f;
+  --green-soft: #2a4f3a;
+  --olive: #4b5235;
+  --brass: #bb9351;
+  --gold: #e2c18d;
+  --gold-strong: #b9894a;
+  --ivory: #f2efe9;
+  --paper: #faf9f6;
+  --ink: #12130f;
+  --muted: #585850;
+  --line: #e2ddd1;
+  --line-strong: #c8c2b0;
+  --danger: #a34436;
+
+  /* نام‌های نقشی */
+  --surface: var(--paper);
+  --panel: var(--ivory);
+  --soft: #efede4;
+  --brand: var(--green);
+  --brand-strong: var(--green-strong);
+  --brand-softer: var(--green-soft);
+  --brand-soft: #e4ecdf;
+
+  /* شعاع گوشه‌ها — سبک چاره */
+  --r-sm: .5rem;
+  --r-md: .7rem;
+  --r-lg: 1rem;
+  --r-pill: 999px;
+
+  /* سایه‌ها */
+  --shadow-sm: 0 1px 2px rgb(18 19 15 / .05), 0 2px 8px rgb(18 19 15 / .05);
+  --shadow-md: 0 2px 6px rgb(18 19 15 / .07), 0 12px 28px rgb(18 19 15 / .1);
+  --shadow-lg: 0 28px 64px -16px rgb(18 19 15 / .25);
+  --ring: 0 0 0 3px rgb(187 147 81 / .45);
+
+  --font-body: "Chare Arabic", Vazirmatn, Tahoma, sans-serif;
+  --font-display: "Chare Arabic", Vazirmatn, Tahoma, sans-serif;
+  --font-studio: "Chare Arabic", Vazirmatn, Tahoma, sans-serif;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.65;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+::selection { background: rgb(187 147 81 / .35); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+a:focus-visible, button:focus-visible {
+  outline: 3px solid #95692b;
+  outline-offset: 3px;
+}
+input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 3px solid #95692b;
+  outline-offset: 1px;
+}
+
+/* نوار اسکرول ظریف */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: var(--r-pill); border: 2px solid var(--paper); }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* دکمه‌ها — سبک چاره */
+.primary, .outline, .gold, .filters button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .62em;
+  min-height: 44px;
+  padding: .57em 1.2em;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: transparent;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color .18s ease, border-color .18s ease,
+    color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.primary {
+  background: var(--green);
+  color: #fff;
+}
+.primary:hover { background: var(--green-strong); }
+.primary:active { transform: translateY(1px); }
+.outline {
+  border-color: var(--line-strong);
+  background: var(--paper);
+}
+.outline:hover, .filters button:hover {
+  background: var(--ivory);
+  border-color: var(--olive);
+  color: var(--green);
+}
+.primary:disabled, .outline:disabled {
+  opacity: .55;
+  transform: none;
+  cursor: default;
+}
+/* دکمهٔ طلایی چاره — برای فراخوان‌های اصلی */
+.gold {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #191409;
+}
+.gold:hover { background: #eccfa2; border-color: #eccfa2; color: #191409; }
+
+/* آیکون‌های خطی داخل دکمه‌ها و متن */
+.ui-icon, .button svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

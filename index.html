@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="چاره؛ مبلمان را مرور کنید، در پلان خانه بچینید و ترکیب را سه‌بعدی ببینید.">
+  <title>چاره | کاتالوگ مبلمان و استودیو چیدمان</title>
+  <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="stylesheet" href="shop.css?v=4">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2 3h3l3 12h11l3-9H6m5 14a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0zm8 0a1.4 1.4 0 1 1-2.8 0 1.4 1.4 0 0 1 2.8 0z"/></symbol>
+  <symbol id="i-studio" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5zm9 5-9 5-9-5m9 5v10"/></symbol>
+</svg>
+<header class="top">
+  <div class="shell top-inner">
+    <a href="./" class="brand" aria-label="چاره، صفحهٔ اصلی"><img src="brand/chare-logo.svg" alt="چاره" width="110" height="54"></a>
+    <nav aria-label="منوی اصلی"><a href="#catalog">کاتالوگ</a><a href="architects.html">معماران</a><a href="#partners">سرای ایرانی</a></nav>
+    <div class="tools">
+      <a class="primary" href="studio.html"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-studio"/></svg>ورود به استودیو</a>
+      <button class="outline" id="basket"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cart"/></svg>سبد خرید <span id="count">۰</span></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="ava-guide shell" aria-labelledby="ava-title">
+    <div class="ava-head">
+      <div class="ava-id">
+        <span class="ava-avatar">
+          <img class="ava-portrait" src="media/ava.webp" alt="آوا، راهنمای مجازی چاره" width="160" height="160">
+          <span class="ava-online" aria-hidden="true"></span>
+        </span>
+        <div class="ava-name">
+          <h1 id="ava-title">آوا</h1>
+          <p>راهنمای هوشمند چاره · آنلاین</p>
+        </div>
+      </div>
+      <div class="ava-topics" role="group" aria-label="موضوع راهنما">
+        <button data-topic="intro" aria-pressed="true">معرفی چاره</button>
+        <button data-topic="plan" aria-pressed="false">ساخت پلان</button>
+        <button data-topic="furniture" aria-pressed="false">چیدمان سه‌بعدی</button>
+      </div>
+    </div>
+    <div class="ava-chat">
+      <p class="ava-bubble" id="ava-bubble">سلام! من آوا هستم. اینجا می‌تونی پلان خونه‌ات رو بسازی، مبلمان رو توی اتاقت امتحان کنی و قبل از خرید، نتیجه رو سه‌بعدی ببینی.</p>
+      <div class="ava-voice">
+        <audio id="ava-audio" src="media/ava-intro.mp3" preload="none" aria-label="صدای آوا"></audio>
+        <button id="ava-play" type="button" aria-label="پخش پیام صوتی آوا">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path id="ava-play-icon" d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <div class="ava-wave" id="ava-wave" aria-hidden="true"></div>
+        <span id="ava-time" dir="ltr">۰:۰۰</span>
+        <progress id="ava-progress" max="1" value="0" aria-label="پیشرفت پخش"></progress>
+      </div>
+      <p id="ava-status" role="status"></p>
+    </div>
+    <div class="ava-footer">
+      <div class="ava-actions">
+        <a class="gold" href="studio.html"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-studio"/></svg>شروع طراحی</a>
+        <a class="outline light" href="studio.html#scan">وارد کردن عکس پلان</a>
+        <a class="outline light" href="#catalog">دیدن مبلمان</a>
+      </div>
+      <details class="ava-transcript"><summary>متن کامل راهنما</summary><p id="ava-transcript"></p></details>
+    </div>
+  </section>
+
+  <section class="hero" aria-labelledby="hero-title">
+    <video id="room-film" muted playsinline preload="metadata" poster="media/living-room.webp" aria-hidden="true"><source src="media/room-tour.mp4" type="video/mp4"></video>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <h2 id="hero-title">نشیمن را از نو<br>بچینید.</h2>
+      <p>مبلمان را در پلان خانه‌تان امتحان کنید و پیش از خرید، چیدمان را سه‌بعدی ببینید.</p>
+      <div class="actions">
+        <a class="gold" href="studio.html"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-studio"/></svg>شروع چیدمان</a>
+        <a class="outline light" href="#catalog">دیدن مبلمان</a>
+      </div>
+    </div>
+    <button class="scene-product scene-sofa" data-detail="sofa" aria-label="مشاهدهٔ مبل مشابه">+</button>
+    <button class="scene-product scene-table" data-detail="table" aria-label="مشاهدهٔ میز مشابه">+</button>
+  </section>
+
+  <section id="catalog" class="catalog shell" aria-labelledby="catalog-title">
+    <div class="heading">
+      <div class="heading-copy">
+        <p class="eyebrow">فروشگاه</p>
+        <h2 id="catalog-title">کاتالوگ مبلمان</h2>
+      </div>
+      <label class="search"><span>جست‌وجوی محصول</span><input type="search" id="search" placeholder="مثلاً صندلی گردو"></label>
+    </div>
+    <div class="filterbar">
+      <div class="filters" aria-label="دسته‌بندی محصولات"><button data-category="all" aria-pressed="true">همه</button><button data-category="sofas" aria-pressed="false">مبل</button><button data-category="chairs" aria-pressed="false">صندلی</button><button data-category="tables" aria-pressed="false">میز</button><button data-category="beds" aria-pressed="false">تخت خواب</button><button data-category="storage" aria-pressed="false">کمد</button><button data-category="media" aria-pressed="false">تلویزیون</button><button data-category="dining" aria-pressed="false">ناهارخوری</button><button data-category="kitchen" aria-pressed="false">کابینت</button><button data-category="bath" aria-pressed="false">سرویس بهداشتی</button><button data-category="rugs" aria-pressed="false">فرش</button><button data-category="decor" aria-pressed="false">دکوری</button><button data-category="wallpaper" aria-pressed="false">کاغذ دیواری</button><button data-category="tile" aria-pressed="false">سرامیک و سنگ</button><button data-category="flooring" aria-pressed="false">کف‌پوش</button></div>
+      <output id="result-count" aria-live="polite"></output>
+    </div>
+    <div id="products" class="products"></div>
+    <p class="notice">محصولات و قیمت‌ها برای پیش‌نمایش فروشگاه هستند.</p>
+  </section>
+
+  <section class="studio" aria-labelledby="studio-title">
+    <div class="studio-photo" role="img" aria-label="نشیمن معاصر با متریال طبیعی"></div>
+    <div class="studio-copy">
+      <p class="eyebrow light">استودیو چیدمان</p>
+      <h2 id="studio-title">قبل از خرید،<br>چیدمان را امتحان کنید.</h2>
+      <ul>
+        <li>ابعاد واقعی اتاق را وارد کنید.</li>
+        <li>مبلمان را روی پلان بگذارید و بچرخانید.</li>
+        <li>نتیجه را سه‌بعدی ببینید و ذخیره کنید.</li>
+      </ul>
+      <a href="studio.html" class="gold">ورود به استودیو</a>
+    </div>
+  </section>
+
+  <section class="arch-promo shell" aria-labelledby="arch-promo-title">
+    <div class="arch-promo-copy">
+      <p class="eyebrow light">چاره برای معماران</p>
+      <h2 id="arch-promo-title">معمار هستید؟<br>پروژهٔ بعدی‌تان اینجاست.</h2>
+      <p>عضو شبکهٔ معماران چاره شوید، پروژه‌های طراحی (گیک) بگیرید و فضای خانهٔ کاربران را در استودیوی سه‌بعدی چاره طراحی کنید.</p>
+      <div class="actions">
+        <a class="gold" href="architects.html#apply">ثبت‌نام معماران</a>
+        <a class="outline light" href="architects.html">معماران چاره</a>
+      </div>
+    </div>
+    <div class="arch-promo-art" role="img" aria-label="نمونه فضای طراحی‌شده توسط معماران چاره"></div>
+  </section>
+
+  <section id="partners" class="partners shell" aria-labelledby="partners-title">
+    <img class="partner-logo" src="media/saraye-irani.webp" alt="" width="156" loading="lazy">
+    <div><h2 id="partners-title">سرای ایرانی</h2><p>مرور مبلمان، فرش و کالای خواب در کانال سرای ایرانی</p></div>
+    <a class="outline" href="https://t.me/sarayeiraniir" target="_blank" rel="noopener">مشاهدهٔ کانال</a>
+  </section>
+</main>
+<footer class="footer">
+  <div class="shell footer-inner">
+    <a href="./" class="brand" aria-label="چاره، صفحهٔ اصلی"><img src="brand/chare-logo-dark.svg" alt="چاره" width="100" height="48"></a>
+    <nav aria-label="منوی پایانی"><a href="#catalog">کاتالوگ مبلمان</a><a href="studio.html">استودیو چیدمان</a><a href="credits.html">اعتبارها</a></nav>
+    <p class="footer-note">خانه‌ای به سبک شما.</p>
+  </div>
+</footer>
+<dialog id="dialog" aria-labelledby="dialog-title"><div class="dialog-top"><h2 id="dialog-title"></h2><button id="close" class="outline" aria-label="بستن">بستن</button></div><div id="dialog-body"></div></dialog>
+<output id="feedback" class="toast" role="status"></output>
+<script src="catalog.js?v=3"></script><script src="shop.js?v=5"></script><script src="ava.js?v=4"></script>
+</body>
+</html>
