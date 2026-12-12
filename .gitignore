@@ -2,3 +2,9 @@ node_modules/
 *.log
 .ph*
 .fetch_report.json
+.genlog/
+.imgjobs/
+ElevenLabs/
+chare-09/
+.img-resolver.txt
+node_modules/

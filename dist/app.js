@@ -94,6 +94,8 @@ function start() {
   }
   const isOpeningTool=()=>buildTool==="door" || buildTool==="window";
   let setCamera = () => {};
+  let setFly = () => {};
+  let renderShot = () => {};
   let lightAngle = saved?.lightAngle ?? 45;
   let lightTone = saved?.lightTone ?? "day";
   let lightLevel = saved?.lightLevel ?? 80;
@@ -230,7 +232,7 @@ function start() {
   }
 
   if (has3D) {
-    const engine = new B.Engine(el("view"),true);
+    const engine = new B.Engine(el("view"),true,{stencil:true},true);
     const scene = new B.Scene(engine);
     scene.clearColor = new B.Color4(.95,.94,.91,1);
     const camera = new B.ArcRotateCamera("camera",-Math.PI/2.7,1.04,9,new B.Vector3(0,.45,0),scene);
@@ -248,8 +250,16 @@ function start() {
     const fill = new B.DirectionalLight("fill",new B.Vector3(-.6,-.7,-.5),scene);
     fill.intensity=.4;
     fill.diffuse=B.Color3.FromHexString("#e8ecf2");
-    scene.imageProcessingConfiguration.exposure=1.3;
-    scene.imageProcessingConfiguration.contrast=1.08;
+    /* کیفیت تصویر: تن‌مپینگ ACES، وینیت ظریف و کنتراست سینمایی */
+    const ipc=scene.imageProcessingConfiguration;
+    ipc.toneMappingEnabled=true;
+    ipc.toneMappingType=B.ImageProcessingConfiguration.TONEMAPPING_ACES;
+    ipc.exposure=1.22;
+    ipc.contrast=1.16;
+    ipc.vignetteEnabled=true;
+    ipc.vignetteWeight=1.35;
+    ipc.vignetteColor=new B.Color4(.07,.055,.045,1);
+    ipc.vignetteBlendMode=B.ImageProcessingConfiguration.VIGNETTEMODE_MULTIPLY;
     setLight=()=>{
       const angle=lightAngle*Math.PI/180;
       sun.direction.set(Math.cos(angle),-1.35,Math.sin(angle));
@@ -263,6 +273,18 @@ function start() {
     const shadows = new B.ShadowGenerator(2048,sun);
     shadows.useBlurExponentialShadowMap=true;
     shadows.blurKernel=16;
+    /* پایپ‌لاین رندر: ضد‌لرزش FXAA، شکوفایی نور و تیزی تصویر */
+    let pipeline=null;
+    if(B.DefaultRenderingPipeline) {
+      pipeline=new B.DefaultRenderingPipeline("quality",true,scene,[camera]);
+      pipeline.fxaaEnabled=true;
+      pipeline.bloomEnabled=true;
+      pipeline.bloomThreshold=.9;
+      pipeline.bloomWeight=.12;
+      pipeline.bloomScale=.5;
+      pipeline.sharpenEnabled=true;
+      pipeline.sharpen.edgeAmount=.22;
+    }
     const material = (name,color) => {
       const mat = new B.StandardMaterial(name,scene);
       mat.diffuseColor = B.Color3.FromHexString(color);
@@ -793,16 +815,129 @@ function start() {
       });
     };
     setCamera=(preset,value)=>{
+      setFly(false);
       const views={angle:[-Math.PI/2.7,Math.PI/3],top:[-Math.PI/2,.11],
         front:[-Math.PI/2,1.43],side:[0,1.43]};
       if(preset==="tilt") camera.beta=value*Math.PI/180;
       else [camera.alpha,camera.beta]=views[preset];
     };
+    /* ---- دوربین پرواز آزاد به سبک Unreal (WASD + کلیک راست) ---- */
+    const fly=new B.UniversalCamera("fly",B.Vector3.Zero(),scene);
+    fly.minZ=.05;
+    fly.speed=.45;
+    fly.inertia=.55;
+    fly.angularSensibility=3000;
+    fly.keysUp=[87,38];    /* W و جهت بالا */
+    fly.keysDown=[83,40];  /* S و جهت پایین */
+    fly.keysLeft=[65,37];  /* A و جهت چپ */
+    fly.keysRight=[68,39]; /* D و جهت راست */
+    const flyPointerInput=fly.inputs.attached.mouse || fly.inputs.attached.pointers;
+    if(flyPointerInput) flyPointerInput.buttons=[2]; /* چرخش با نگه‌داشتن کلیک راست */
+    el("view").addEventListener("contextmenu",event=>event.preventDefault());
+    const flyKeys=new Set();
+    let flying=false, flyInPipeline=false;
+    setFly=on=>{
+      if(on===flying) return;
+      flying=on;
+      el("fly-mode").setAttribute("aria-pressed",String(on));
+      if(on) {
+        gizmos.attachToNode(null);
+        fly.position.copyFrom(camera.position);
+        fly.setTarget(camera.target.clone());
+        fly.detachControl();
+        camera.detachControl();
+        scene.activeCamera=fly;
+        fly.attachControl(el("view"),true);
+        if(pipeline && !flyInPipeline) {pipeline.addCamera(fly);flyInPipeline=true;}
+        status("پرواز آزاد: W/A/S/D حرکت · کلیک راست + درگ: چرخش · E/Q بالا و پایین · Shift سرعت بیشتر");
+      } else {
+        const forward=fly.getForwardRay(8).direction.scale(8);
+        camera.setTarget(fly.position.add(forward));
+        fly.detachControl();
+        scene.activeCamera=camera;
+        camera.attachControl(el("view"),true);
+        if(status) status("");
+      }
+    };
+    window.addEventListener("keydown",event=>{
+      if(!flying) return;
+      if(event.target.closest?.("input, select, textarea, [contenteditable]")) return;
+      if(["KeyE","KeyQ","ShiftLeft","ShiftRight"].includes(event.code)) flyKeys.add(event.code);
+    });
+    window.addEventListener("keyup",event=>flyKeys.delete(event.code));
+    window.addEventListener("blur",()=>flyKeys.clear());
+    /* ---- رندر حرفه‌ای: اسکرین‌شات باکیفیت + بهبود خودکار نور و رنگ ---- */
+    function enhanceRender(src,done) {
+      const img=new Image();
+      img.onload=()=>{
+        const w=img.width,h=img.height;
+        const canvas=document.createElement("canvas");
+        canvas.width=w;canvas.height=h;
+        const ctx2d=canvas.getContext("2d");
+        ctx2d.filter="saturate(1.1) contrast(1.05) brightness(1.02)";
+        ctx2d.drawImage(img,0,0);
+        /* تیزی جزئی با کانولوشن ۳×۳ */
+        const srcData=ctx2d.getImageData(0,0,w,h);
+        const out=ctx2d.createImageData(w,h);
+        const s=srcData.data,o=out.data,strength=.3;
+        o.set(s);
+        for(let y=1;y<h-1;y++) {
+          for(let x=1;x<w-1;x++) {
+            const i=(y*w+x)*4;
+            for(let c=0;c<3;c++) {
+              const acc=5*s[i+c]-s[i-4+c]-s[i+4+c]-s[i-w*4+c]-s[i+w*4+c];
+              o[i+c]=s[i+c]*(1-strength)+Math.max(0,Math.min(255,acc))*strength;
+            }
+          }
+        }
+        ctx2d.putImageData(out,0,0);
+        /* گرادیان گرم ملایم از بالا (حس نور طبیعی) */
+        const warm=ctx2d.createLinearGradient(0,0,0,h);
+        warm.addColorStop(0,"rgba(255,238,210,.07)");
+        warm.addColorStop(.55,"rgba(255,238,210,0)");
+        warm.addColorStop(1,"rgba(24,16,10,.06)");
+        ctx2d.fillStyle=warm;
+        ctx2d.fillRect(0,0,w,h);
+        done(canvas.toDataURL("image/png"));
+      };
+      img.src=src;
+    }
+    renderShot=()=>{
+      const active=scene.activeCamera;
+      gizmos.attachToNode(null);
+      status("در حال رندر باکیفیت…");
+      const dialog=el("render-dialog");
+      el("render-result").removeAttribute("src");
+      el("render-caption").textContent="در حال رندر…";
+      if(!dialog.open) dialog.showModal();
+      scene.executeWhenReady(()=>{
+        requestAnimationFrame(()=>{
+          B.Tools.CreateScreenshot(engine,active,{precision:2},data=>{
+            el("render-caption").textContent="در حال بهبود نور و رنگ…";
+            enhanceRender(data,final=>{
+              el("render-result").src=final;
+              el("render-download").href=final;
+              el("render-caption").textContent="رندر آماده است — بهبود خودکار نور و رنگ اعمال شد.";
+              status("");
+            });
+          });
+        });
+      });
+    };
     engine.runRenderLoop(()=>{
       if(mode!=="3d") return;
+      /* بالا و پایین رفتن دوربین پرواز با E/Q و شتاب با Shift */
+      if(flying) {
+        const boost=(flyKeys.has("ShiftLeft")||flyKeys.has("ShiftRight"))?3:1;
+        fly.speed=.45*boost;
+        const dt=engine.getDeltaTime()/1000;
+        const vy=(flyKeys.has("KeyE")?1:0)-(flyKeys.has("KeyQ")?1:0);
+        if(vy) fly.position.addInPlace(new B.Vector3(0,vy*3*boost*dt,0));
+      }
       el("camera-tilt").value=Math.round(camera.beta*180/Math.PI);
       /* برش خانه‌نما: دیوارهای بین دوربین و مرکز خانه پنهان می‌شوند */
-      const px=camera.position.x, pz=camera.position.z;
+      const cam=scene.activeCamera;
+      const px=cam.position.x, pz=cam.position.z;
       const flat=Math.hypot(px,pz)||1;
       for(const mesh of scene.meshes) {
         if(!mesh.metadata?.studioWall) continue;
@@ -978,6 +1113,7 @@ function start() {
     }
   }
   function switchMode(next) {
+    if(next!=="3d") setFly(false);
     mode=next;
     plan.hidden=next!=="plan";
     el("view").hidden=next!=="3d";
@@ -1017,6 +1153,10 @@ function start() {
     el("show-roofs").setAttribute("aria-pressed",String(showRoofs));
     redraw();
   };
+  el("fly-mode").onclick=()=>setFly(el("fly-mode").getAttribute("aria-pressed")!=="true");
+  el("render-shot").onclick=()=>renderShot();
+  el("close-render").onclick=()=>el("render-dialog").close();
+  el("render-again").onclick=()=>renderShot();
   const selected = () => state.items.find(item=>String(item.id)===el("items").value);
   function fields() {
     const item=selected();
@@ -1668,7 +1808,7 @@ function start() {
   el("edit-duplicate").onclick=()=>editObjects("duplicate");
   el("edit-clear").onclick=()=>{options();redraw();};
   window.addEventListener("keydown",event=>{
-    if(el("scan-dialog").open || event.target.closest?.("input, select, textarea, [contenteditable]")) return;
+    if(el("scan-dialog").open || el("render-dialog").open || event.target.closest?.("input, select, textarea, [contenteditable]")) return;
     const key=event.key.toLowerCase(), modifier=event.ctrlKey || event.metaKey;
     if(modifier && key==="z" && !el("build-undo").disabled) {event.preventDefault();el("build-undo").click();return;}
     if(modifier && key==="d" && editTargets().length) {event.preventDefault();editObjects("duplicate");return;}

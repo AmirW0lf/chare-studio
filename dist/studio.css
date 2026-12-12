@@ -567,6 +567,34 @@ canvas[hidden] { display: none; }
 #scan-preview { height: auto; width: 100%; background: var(--ivory); margin-top: 12px; border: 1px solid var(--line); border-radius: var(--r-sm); }
 #scan-preview[hidden] { display: none; }
 #scan-status { display: block; margin-top: 10px; font-size: .88rem; color: var(--green); font-weight: 700; }
+
+/* ---------- گفت‌وگوی رندر حرفه‌ای ---------- */
+#render-dialog {
+  width: min(960px, calc(100% - 24px));
+  max-height: calc(100% - 28px);
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow-lg);
+}
+#render-dialog::backdrop { background: rgb(18 19 15 / .5); backdrop-filter: blur(4px); }
+.render-stage { margin: 16px 0 0; }
+.render-stage img {
+  display: block; width: 100%; max-height: 62vh; object-fit: contain;
+  background: #14130f; border: 1px solid var(--line); border-radius: var(--r-sm);
+}
+.render-stage img:not([src]) { min-height: 220px; }
+.render-stage figcaption { margin-top: 8px; font-size: .85rem; color: var(--muted); text-align: center; }
+.scan-actions .button-link {
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none; cursor: pointer;
+}
+/* دکمهٔ فعال پرواز */
+#fly-mode[aria-pressed="true"] {
+  background: var(--green); color: #fff; border-color: var(--green);
+}
 #scan-drop {
   border: 1.5px dashed var(--line-strong);
   border-radius: 14px;

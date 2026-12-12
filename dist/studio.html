@@ -132,6 +132,8 @@
         <button data-camera="front">از روبه‌رو</button>
         <button data-camera="side">از کنار</button>
         <label>زاویهٔ دید<input id="camera-tilt" type="range" min="6" max="85" value="60"></label>
+        <button id="fly-mode" aria-pressed="false" title="حرکت با W/A/S/D، نگه‌داشتن کلیک راست برای چرخش دوربین، E/Q بالا و پایین، Shift سرعت بیشتر">پرواز آزاد</button>
+        <button id="render-shot" class="primary" title="رندر باکیفیت صحنه با بهبود خودکار نور و رنگ">رندر حرفه‌ای</button>
       </div>
       <div class="catalog-panel" id="catalog-panel" aria-label="کاتالوگ چیدمان">
         <button id="catalog-toggle" aria-label="جمع کردن کاتالوگ" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
@@ -181,11 +183,28 @@
     <button id="apply-scan" class="primary" disabled>افزودن به پروژه</button>
   </div>
 </dialog>
+<dialog id="render-dialog" aria-labelledby="render-title">
+  <div class="scan-head">
+    <div>
+      <h2 id="render-title">رندر حرفه‌ای</h2>
+      <p>صحنه با وضوح بالا رندر شد و نور، کنتراست و وضوح آن به‌صورت خودکار بهبود یافت.</p>
+    </div>
+    <button id="close-render" class="outline">بستن</button>
+  </div>
+  <figure class="render-stage">
+    <img id="render-result" alt="رندر نهایی صحنهٔ سه‌بعدی">
+    <figcaption id="render-caption">در حال رندر…</figcaption>
+  </figure>
+  <div class="scan-actions">
+    <button id="render-again" class="outline">رندر دوباره</button>
+    <a id="render-download" class="primary button-link" download="chare-render.png" href="#">دانلود تصویر</a>
+  </div>
+</dialog>
 <script src="plan-scan.js?v=2"></script>
 <script src="vendor/babylon.js"></script>
 <script src="vendor/loaders.js"></script>
 <script src="catalog.js?v=3"></script>
-<script src="app.js?v=builder16"></script>
+<script src="app.js?v=builder17"></script>
 <script>
 document.getElementById("catalog-toggle").addEventListener("click", () => {
   const panel = document.getElementById("catalog-panel");
