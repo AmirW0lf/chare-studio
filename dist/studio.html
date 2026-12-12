@@ -132,6 +132,14 @@
         <button data-camera="front">از روبه‌رو</button>
         <button data-camera="side">از کنار</button>
         <label>زاویهٔ دید<input id="camera-tilt" type="range" min="6" max="85" value="60"></label>
+        <label>رنگ سقف<select id="ceiling-color">
+          <option value="white" selected>گچی سفید</option>
+          <option value="cream">کرم</option>
+          <option value="gray">خاکستری دودی</option>
+          <option value="blush">صورتی‌پودری</option>
+          <option value="mist">آبی مه‌آلود</option>
+          <option value="olive">زیتونی روشن</option>
+        </select></label>
         <button id="fly-mode" aria-pressed="false" title="حرکت با W/A/S/D، نگه‌داشتن کلیک راست برای چرخش دوربین، E/Q بالا و پایین، Shift سرعت بیشتر">پرواز آزاد</button>
         <button id="render-shot" class="primary" title="رندر باکیفیت صحنه با بهبود خودکار نور و رنگ">رندر حرفه‌ای</button>
       </div>
@@ -221,7 +229,7 @@
 <script src="vendor/babylon.js"></script>
 <script src="vendor/loaders.js"></script>
 <script src="catalog.js?v=3"></script>
-<script src="app.js?v=builder19"></script>
+<script src="app.js?v=builder20"></script>
 <script>
 document.getElementById("catalog-toggle").addEventListener("click", () => {
   const panel = document.getElementById("catalog-panel");

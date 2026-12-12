@@ -42,6 +42,8 @@ function start() {
   const wallFinish=saved?.wallFinish ?? "plaster";
   const surfaceOptions={
     wall:{plaster:"گچ روشن",sage:"گچ سبز مریم‌گلی",sand:"گچ ماسه‌ای",clay:"گچ آجری‌رنگ",
+      plasterCream:"گچ کرم",plasterGray:"گچ خاکستری دودی",plasterBlush:"گچ صورتی‌پودری",
+      plasterMist:"گچ آبی مه‌آلود",plasterOlive:"گچ زیتونی روشن",
       wallpaperStripes:"کاغذ دیواری راه‌راه",wallpaperBotanic:"کاغذ دیواری گل‌دار",
       subwayTile:"کاشی مترویی",marble:"سنگ مرمر"},
     floor:{default:"پیش‌فرض",oak:"چوب بلوط",walnut:"چوب گردو",stone:"سنگ روشن",tile:"سرامیک",
@@ -762,7 +764,9 @@ function start() {
       if(item && furnitureRoots.has(item.id)) gizmos.attachToNode(furnitureRoots.get(item.id));
     }
     m.windowFrame=material("aluminium frame","#515e57");
-    for(const [name,color] of Object.entries({sage:"#a4b59a",sand:"#d3bb9c",clay:"#b67a65"})) {
+    for(const [name,color] of Object.entries({sage:"#a4b59a",sand:"#d3bb9c",clay:"#b67a65",
+        plasterCream:"#efe3cd",plasterGray:"#cfcabf",plasterBlush:"#e3c9bd",
+        plasterMist:"#c9d6d9",plasterOlive:"#ccd1bb"})) {
       m[name]=m.wall.clone(name);
       m[name].albedoColor=B.Color3.FromHexString(color);
     }
@@ -799,7 +803,16 @@ function start() {
     m.roof=material("roof","#9f5e42");
     /* سقف گچی روشن با UV جهانی هم‌تراز با دیوارها */
     m.ceiling=surface("white_plaster_02",1.6);
-    m.ceiling.albedoColor=B.Color3.FromHexString("#f5f1e8");
+    /* پالت رنگ گچ سقف با ذخیرهٔ انتخاب کاربر */
+    const ceilingColors={white:"#f5f1e8",cream:"#efe3cd",gray:"#cfcabf",
+      blush:"#e3c9bd",mist:"#c9d6d9",olive:"#ccd1bb"};
+    const applyCeilingColor=key=>{
+      m.ceiling.albedoColor=B.Color3.FromHexString(ceilingColors[key]||ceilingColors.white);
+      localStorage.setItem("chare-ceiling-color",key);
+    };
+    applyCeilingColor(localStorage.getItem("chare-ceiling-color")||"white");
+    el("ceiling-color").value=localStorage.getItem("chare-ceiling-color")||"white";
+    el("ceiling-color").onchange=event=>applyCeilingColor(event.target.value);
     m.vanity=material("vanity","#967555");
     m.glass = material("glass","#a7d7d9");
     m.glass.alpha = .43;
@@ -1902,6 +1915,8 @@ function start() {
   const floorColors={oak:"#e4c7a0",walnut:"#c4a180",stone:"#e5dcd1",tile:"#d7e8e9",
     parquet:"#d9b384",herringbone:"#cf9f63",patternTile:"#bcd8d6",concrete:"#c9c6c0"};
   const wallColors={sage:"#667b63",sand:"#9c7857",clay:"#ab624c",
+    plasterCream:"#bfae8c",plasterGray:"#8f8b83",plasterBlush:"#b08d7f",
+    plasterMist:"#7f9499",plasterOlive:"#96a082",
     wallpaperStripes:"#8ba07e",wallpaperBotanic:"#7d9168",subwayTile:"#b8b0a1",marble:"#a89e8f"};
   function selectWall(segment) {
     options();
