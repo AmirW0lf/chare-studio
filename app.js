@@ -42,6 +42,10 @@ function start() {
   const wallFinish=saved?.wallFinish ?? "plaster";
   const surfaceOptions={
     wall:{plaster:"گچ روشن",sage:"گچ سبز مریم‌گلی",sand:"گچ ماسه‌ای",clay:"گچ آجری‌رنگ",
+      plasterCream:"گچ کرم",plasterGray:"گچ خاکستری دودی",plasterBlush:"گچ صورتی‌پودری",
+      plasterMist:"گچ آبی مه‌آلود",plasterOlive:"گچ زیتونی روشن",
+      stuccoWhite:"استاکوی ونیزی",plasteredWall:"گچ دستی صاف",
+      plasterYellow:"گچ کهنهٔ خرمایی",plasterRed:"گچ کهنهٔ آجری",plasterBlue:"گچ کهنهٔ آبی",
       wallpaperStripes:"کاغذ دیواری راه‌راه",wallpaperBotanic:"کاغذ دیواری گل‌دار",
       subwayTile:"کاشی مترویی",marble:"سنگ مرمر"},
     floor:{default:"پیش‌فرض",oak:"چوب بلوط",walnut:"چوب گردو",stone:"سنگ روشن",tile:"سرامیک",
@@ -762,7 +766,9 @@ function start() {
       if(item && furnitureRoots.has(item.id)) gizmos.attachToNode(furnitureRoots.get(item.id));
     }
     m.windowFrame=material("aluminium frame","#515e57");
-    for(const [name,color] of Object.entries({sage:"#a4b59a",sand:"#d3bb9c",clay:"#b67a65"})) {
+    for(const [name,color] of Object.entries({sage:"#a4b59a",sand:"#d3bb9c",clay:"#b67a65",
+        plasterCream:"#efe3cd",plasterGray:"#cfcabf",plasterBlush:"#e3c9bd",
+        plasterMist:"#c9d6d9",plasterOlive:"#ccd1bb"})) {
       m[name]=m.wall.clone(name);
       m[name].albedoColor=B.Color3.FromHexString(color);
     }
@@ -781,6 +787,12 @@ function start() {
     m.wallpaperBotanic=surfaceTexture("wallpaper botanic","tex-wallpaper-botanic.jpg",1.4,.85);
     m.subwayTile=surfaceTexture("subway tile","tex-subway.jpg",2.4,.25);
     m.marble=surfaceTexture("marble","tex-marble.jpg",1.2,.2);
+    /* گچ و رنگ واقعی با بافت کامل (آلبیدو + نرمال + زبری) */
+    m.stuccoWhite=surface("white_stucco_02",2);
+    m.plasteredWall=surface("plastered_wall_02",2);
+    m.plasterYellow=surface("yellow_plaster_02",2);
+    m.plasterRed=surface("red_plaster_weathered",2);
+    m.plasterBlue=surface("blue_plaster_weathered",2);
     m.parquet=m.floor.clone("parquet");
     m.parquet.albedoColor=B.Color3.FromHexString("#caa06e");
     m.herringbone=surfaceTexture("herringbone","tex-herringbone.jpg",2,.55);
@@ -799,7 +811,16 @@ function start() {
     m.roof=material("roof","#9f5e42");
     /* سقف گچی روشن با UV جهانی هم‌تراز با دیوارها */
     m.ceiling=surface("white_plaster_02",1.6);
-    m.ceiling.albedoColor=B.Color3.FromHexString("#f5f1e8");
+    /* پالت رنگ گچ سقف با ذخیرهٔ انتخاب کاربر */
+    const ceilingColors={white:"#f5f1e8",cream:"#efe3cd",gray:"#cfcabf",
+      blush:"#e3c9bd",mist:"#c9d6d9",olive:"#ccd1bb"};
+    const applyCeilingColor=key=>{
+      m.ceiling.albedoColor=B.Color3.FromHexString(ceilingColors[key]||ceilingColors.white);
+      localStorage.setItem("chare-ceiling-color",key);
+    };
+    applyCeilingColor(localStorage.getItem("chare-ceiling-color")||"white");
+    el("ceiling-color").value=localStorage.getItem("chare-ceiling-color")||"white";
+    el("ceiling-color").onchange=event=>applyCeilingColor(event.target.value);
     m.vanity=material("vanity","#967555");
     m.glass = material("glass","#a7d7d9");
     m.glass.alpha = .43;
@@ -1114,9 +1135,44 @@ function start() {
     if(startPoint && endPoint) {
       ctx.strokeStyle="#137c67"; ctx.fillStyle="#45b39d38"; ctx.lineWidth=.055;
       const x=startPoint.x-cx,z=startPoint.z-cz,dx=endPoint.x-startPoint.x,dz=endPoint.z-startPoint.z;
+      /* برچسب متراژ زنده با پس‌زمینهٔ خوانا */
+      const dimLabel=(text,px,pz,align="center")=>{
+        ctx.save();
+        ctx.font="700 "+(13/scale)+"px Tahoma,sans-serif";
+        const w=ctx.measureText(text).width, pad=5/scale, h=19/scale;
+        const rx=align==="center"?px-w/2-pad:align==="right"?px-w-pad:px-pad;
+        ctx.fillStyle="rgba(9,87,96,.92)";
+        ctx.beginPath();
+        if(ctx.roundRect) ctx.roundRect(rx,pz-h/2,w+pad*2,h,4/scale);
+        else ctx.rect(rx,pz-h/2,w+pad*2,h);
+        ctx.fill();
+        ctx.fillStyle="#fff";
+        ctx.textAlign=align;
+        ctx.fillText(text,px,pz);
+        ctx.textAlign="center";
+        ctx.restore();
+      };
       if(buildTool==="wall") {
         ctx.beginPath(); ctx.moveTo(x,z); ctx.lineTo(x+dx,z+dz); ctx.stroke();
-      } else { ctx.fillRect(x,z,dx,dz); ctx.strokeRect(x,z,dx,dz); }
+        const len=Math.hypot(dx,dz);
+        if(len>.05) {
+          const mx=x+dx/2,mz=z+dz/2,pn=Math.hypot(dx,dz)||1;
+          dimLabel(format.format(len)+" متر",mx+(-dz/pn)*.32,mz+(dx/pn)*.32);
+        }
+      } else {
+        ctx.fillRect(x,z,dx,dz); ctx.strokeRect(x,z,dx,dz);
+        const wM=Math.abs(dx),dM=Math.abs(dz);
+        const left=Math.min(x,x+dx),right=Math.max(x,x+dx);
+        const top=Math.min(z,z+dz),bottom=Math.max(z,z+dz);
+        if(wM>.05) {
+          dimLabel(format.format(wM)+" متر",(left+right)/2,top-.22);
+          dimLabel(format.format(wM)+" متر",(left+right)/2,bottom+.22);
+        }
+        if(dM>.05) {
+          dimLabel(format.format(dM)+" متر",left-.22,(top+bottom)/2,"right");
+          dimLabel(format.format(dM)+" متر",right+.22,(top+bottom)/2);
+        }
+      }
     }
   }
   function switchMode(next) {
@@ -1167,6 +1223,7 @@ function start() {
   /* ویرایش ابری رندر با هوش مصنوعی (img2img) */
   async function aiEnhance(src,key) {
     const caption=el("render-caption");
+    const model=localStorage.getItem("chare-ai-model")||"kontext";
     try {
       caption.textContent="در حال آپلود رندر برای هوش مصنوعی…";
       const blob=await (await fetch(src)).blob();
@@ -1176,18 +1233,25 @@ function start() {
       const page=up && up.data && up.data.url;
       if(!page) throw new Error("آپلود ناموفق");
       const direct=page.replace("tmpfiles.org/","tmpfiles.org/dl/");
-      caption.textContent="هوش مصنوعی در حال بازسازی نور و کیفیت تصویر… (حدود یک دقیقه)";
+      caption.textContent="هوش مصنوعی در حال بازسازی نور و کیفیت تصویر… (ممکن است تا چند دقیقه طول بکشد)";
       const prompt=encodeURIComponent("professional interior design photograph, warm natural daylight, soft realistic shadows, balanced exposure, architectural magazine quality, photorealistic, keep the same furniture layout");
       const img=el("render-result");
       const w=Math.min(1280,img.naturalWidth||1280);
       const h=Math.round(w*(img.naturalHeight||900)/(img.naturalWidth||1280));
       const url="https://gen.pollinations.ai/image/"+prompt+
-        "?image="+encodeURIComponent(direct)+"&model=kontext&width="+w+"&height="+h+"&nologo=true";
-      const res=await fetch(url,{headers:{Authorization:"Bearer "+key}});
+        "?image="+encodeURIComponent(direct)+"&model="+encodeURIComponent(model)+
+        "&width="+w+"&height="+h+"&nologo=true";
+      /* مهلت ۴ دقیقه‌ای تا درخواست معلق نماند */
+      const ctrl=new AbortController();
+      const timer=setTimeout(()=>ctrl.abort(),240000);
+      let res;
+      try {
+        res=await fetch(url,{headers:{Authorization:"Bearer "+key},signal:ctrl.signal});
+      } finally { clearTimeout(timer); }
       if(res.status===401||res.status===403) {
         localStorage.removeItem("chare-pollen-key");
         el("ai-key-row").hidden=false;
-        throw new Error("کلید نامعتبر است");
+        throw new Error("کلید نامعتبر است؛ کلید باید با sk_ یا pk_ شروع شود (نه نام مدل)");
       }
       if(!res.ok) throw new Error("خطای "+res.status);
       const outUrl=URL.createObjectURL(await res.blob());
@@ -1197,7 +1261,9 @@ function start() {
       dl.href=outUrl; dl.hidden=false;
       caption.textContent="نسخهٔ هوش مصنوعی آماده است.";
     } catch(e) {
-      caption.textContent="ویرایش ابری ناموفق بود: "+e.message+". دوباره تلاش کنید یا کلید را بررسی کنید.";
+      const msg=e.name==="AbortError"?"مهلت درخواست تمام شد (بیش از ۴ دقیقه). دوباره تلاش کنید.":
+        e.message==="Failed to fetch"?"اتصال به سرویس برقرار نشد؛ اینترنت یا فیلترشکن را بررسی کنید.":e.message;
+      caption.textContent="ویرایش ابری ناموفق بود: "+msg;
     }
   }
   el("render-ai").onclick=()=>{
@@ -1206,15 +1272,22 @@ function start() {
     const key=localStorage.getItem("chare-pollen-key");
     if(!key) {
       el("ai-key-row").hidden=false;
-      el("render-caption").textContent="برای ویرایش ابری با هوش مصنوعی یک کلید رایگان Pollinations لازم است؛ از پیوند بالا بگیرید و اینجا بچسبانید.";
+      el("render-caption").textContent="برای ویرایش ابری با هوش مصنوعی یک کلید رایگان Pollinations لازم است؛ از پیوند بالا بگیرید و اینجا بچسبانید (کلید با sk_ یا pk_ شروع می‌شود).";
       el("ai-key").focus();
       return;
     }
     aiEnhance(src,key);
   };
+  /* مقدار ذخیره‌شدهٔ مدل را نشان بده */
+  el("ai-model").value=localStorage.getItem("chare-ai-model")||"kontext";
+  el("ai-model").onchange=()=>localStorage.setItem("chare-ai-model",el("ai-model").value);
   el("ai-key-save").onclick=()=>{
     const value=el("ai-key").value.trim();
-    if(!value) return;
+    if(!/^(sk_|pk_)/.test(value)) {
+      el("render-caption").textContent="این مقدار کلید نیست؛ کلید Pollinations با sk_ یا pk_ شروع می‌شود (مثلاً sk_1a2b3c...). از enter.pollinations.ai بگیرید.";
+      el("ai-key").select();
+      return;
+    }
     localStorage.setItem("chare-pollen-key",value);
     el("ai-key").value="";
     el("ai-key-row").hidden=true;
@@ -1885,6 +1958,10 @@ function start() {
   const floorColors={oak:"#e4c7a0",walnut:"#c4a180",stone:"#e5dcd1",tile:"#d7e8e9",
     parquet:"#d9b384",herringbone:"#cf9f63",patternTile:"#bcd8d6",concrete:"#c9c6c0"};
   const wallColors={sage:"#667b63",sand:"#9c7857",clay:"#ab624c",
+    plasterCream:"#bfae8c",plasterGray:"#8f8b83",plasterBlush:"#b08d7f",
+    plasterMist:"#7f9499",plasterOlive:"#96a082",
+    stuccoWhite:"#a9a396",plasteredWall:"#9d9484",plasterYellow:"#a08a52",
+    plasterRed:"#9c5f4c",plasterBlue:"#5f7a8c",
     wallpaperStripes:"#8ba07e",wallpaperBotanic:"#7d9168",subwayTile:"#b8b0a1",marble:"#a89e8f"};
   function selectWall(segment) {
     options();
