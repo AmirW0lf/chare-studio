@@ -274,9 +274,38 @@ function start() {
       fill.intensity=.4*lightLevel/80;
     };
     setLight();
-    const shadows = new B.ShadowGenerator(2048,sun);
-    shadows.useBlurExponentialShadowMap=true;
-    shadows.blurKernel=16;
+    /* نور محیطی (IBL): آسمان گرادیانی داخلی، بدون فایل خارجی و آفلاین‌پذیر */
+    try {
+      const face=(top,bottom)=>{
+        const cnv=document.createElement("canvas");
+        cnv.width=cnv.height=64;
+        const ctx=cnv.getContext("2d");
+        const grad=ctx.createLinearGradient(0,0,0,64);
+        grad.addColorStop(0,top);
+        grad.addColorStop(1,bottom);
+        ctx.fillStyle=grad;
+        ctx.fillRect(0,0,64,64);
+        return cnv.toDataURL("image/png");
+      };
+      const sky="#cfe0ee", horizon="#f5ecdd", ground="#8d7a66";
+      const env=new B.CubeTexture("",scene,null,false,[
+        face(horizon,ground),face(horizon,ground),face(sky,horizon),
+        face(ground,ground),face(horizon,ground),face(horizon,ground)
+      ]);
+      env.gammaSpace=true;
+      scene.environmentTexture=env;
+      scene.environmentIntensity=.5;
+    } catch(e) { console.warn("environment texture unavailable",e); }
+    const shadows = new B.ShadowGenerator(4096,sun);
+    if("useContactHardeningShadow" in shadows) {
+      shadows.useContactHardeningShadow=true;
+      shadows.contactHardeningLightSizeUVRatio=.06;
+    } else {
+      shadows.useBlurExponentialShadowMap=true;
+      shadows.blurKernel=24;
+    }
+    shadows.bias=.00018;
+    shadows.normalBias=.02;
     /* پایپ‌لاین رندر: ضد‌لرزش FXAA، شکوفایی نور و تیزی تصویر */
     let pipeline=null;
     if(B.DefaultRenderingPipeline) {
@@ -288,6 +317,34 @@ function start() {
       pipeline.bloomScale=.5;
       pipeline.sharpenEnabled=true;
       pipeline.sharpen.edgeAmount=.22;
+    }
+    /* سایهٔ محیطی نرم (SSAO) برای عمق‌بخشی به گوشه‌ها و زیر مبلمان */
+    let ssao=null;
+    if(B.SSAO2RenderingPipeline) {
+      try {
+        ssao=new B.SSAO2RenderingPipeline("ssao",scene,{ssaoRatio:.5,blurRatio:.5},[camera]);
+        ssao.radius=1.8;
+        ssao.totalStrength=1.15;
+        ssao.baseStrength=.15;
+        ssao.expensiveBlur=true;
+      } catch(e) { ssao=null; console.warn("SSAO unavailable",e); }
+    }
+    /* نور گرم چراغ‌ها؛ همراه با صحنه بازسازی و دفع می‌شوند */
+    let lampLights=[];
+    const lampKinds={lamp:.55,ceilingLamp:-.18,oilLamp:.32};
+    function addLampLight(item,root) {
+      const offset=lampKinds[item.kind];
+      if(offset==null || lampLights.length>=8) return;
+      const glow=new B.PointLight("glow-"+item.id,B.Vector3.Zero(),scene);
+      glow.diffuse=B.Color3.FromHexString("#ffd9a0");
+      glow.specular=new B.Color3(.3,.22,.14);
+      glow.intensity=item.kind==="ceilingLamp"?.5:.34;
+      glow.range=item.kind==="ceilingLamp"?4.5:3;
+      glow.radius=.12;
+      const y=item.kind==="ceilingLamp"?Math.max(.8,(item.y??1.75)+offset):offset;
+      glow.position.set(0,y,0);
+      glow.parent=root;
+      lampLights.push(glow);
     }
     const material = (name,color) => {
       const mat = new B.StandardMaterial(name,scene);
@@ -645,6 +702,7 @@ function start() {
           if(mesh.material && "albedoColor" in mesh.material) mesh.material.ambientColor=new B.Color3(.65,.65,.65);
           shadows.addShadowCaster(mesh,false);
         }
+        addLampLight(item,pivot);
         return;
       }
       if(catalog[item.kind].model) {
@@ -655,6 +713,7 @@ function start() {
       if(builder) {
         const root=anchor(item);
         builder(root,item);
+        addLampLight(item,root);
         for(const mesh of root.getChildMeshes()) mesh.showBoundingBox=group.has(item.id);
         return;
       }
@@ -675,6 +734,7 @@ function start() {
         root.dispose();
       }
       modelInstances=[];
+      for(const glow of lampLights.splice(0)) glow.dispose();
       for(const material of finishMaterials.splice(0)) material.dispose();
       for (const mesh of meshes) { shadows.removeShadowCaster(mesh); mesh.dispose(); }
       meshes=[];
@@ -875,6 +935,7 @@ function start() {
         scene.activeCamera=fly;
         fly.attachControl(el("view"),true);
         if(pipeline && !flyInPipeline) {pipeline.addCamera(fly);flyInPipeline=true;}
+        if(ssao) scene.postProcessRenderPipelineManager.attachCamerasToRenderPipeline("ssao",[fly]);
         status("پرواز آزاد: W/A/S/D حرکت · کلیک راست + درگ: چرخش · E/Q بالا و پایین · Shift سرعت بیشتر");
       } else {
         const forward=fly.getForwardRay(8).direction.scale(8);
@@ -1120,6 +1181,31 @@ function start() {
       ctx.beginPath();ctx.moveTo(x1,z1);ctx.lineTo(x2,z2);ctx.stroke();
       ctx.fillStyle="#085760";ctx.font=14/scale+"px sans-serif";
       ctx.fillText(format.format(hi-lo)+" متر",(x1+x2)/2+(horizontal?0:35/scale),(z1+z2)/2-(horizontal?18/scale:0));
+    }
+    /* دستگیره‌های تغییر ابعاد اتاق فعال (حالت انتخاب) */
+    const rh=roomHandles(scale);
+    if(rh) {
+      for(const key of Object.keys(rh.points)) {
+        const p=rh.points[key];
+        ctx.fillStyle="#ffffff";
+        ctx.strokeStyle="#087e88"; ctx.lineWidth=2.2/scale;
+        ctx.beginPath();
+        if(ctx.roundRect) ctx.roundRect(p.x-7/scale,p.z-7/scale,14/scale,14/scale,3/scale);
+        else ctx.rect(p.x-7/scale,p.z-7/scale,14/scale,14/scale);
+        ctx.fill(); ctx.stroke();
+      }
+    }
+    /* خط‌های راهنمای چسبیدن هوشمند */
+    if(snapGuides.length) {
+      ctx.strokeStyle="#e2543e"; ctx.lineWidth=2.5/scale;
+      ctx.setLineDash([7/scale,5/scale]);
+      for(const g of snapGuides) {
+        ctx.beginPath();
+        if(g.axis==="x") {ctx.moveTo(g.value-cx,-1000);ctx.lineTo(g.value-cx,1000);}
+        else {ctx.moveTo(-1000,g.value-cz);ctx.lineTo(1000,g.value-cz);}
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
     }
     const handles=planHandles();
     if(handles) {
@@ -1432,14 +1518,118 @@ function start() {
     status("آخرین تغییر واگرد شد.");
   };
   const snap=value=>Math.round(value*4)/4;
+  /* چسبیدن هوشمند به لبه‌های اتاق‌ها و نقاط دیوارها */
+  let snapGuides=[];
+  function snapCandidates() {
+    const xs=[],zs=[];
+    for(const {room,x,z} of layout().placed) {
+      xs.push(x-room.width/2,x,x+room.width/2);
+      zs.push(z-room.depth/2,z,z+room.depth/2);
+    }
+    for(const w of walls) { xs.push(w.a.x,w.b.x); zs.push(w.a.z,w.b.z); }
+    return {xs,zs};
+  }
+  function smartSnap(point,threshold=.16,collect=true) {
+    const {xs,zs}=snapCandidates(),guides=[];
+    const pick=(list,value,axis)=>{
+      let best=null,bestDist=threshold;
+      for(const v of list) { const d=Math.abs(v-value); if(d<bestDist){bestDist=d;best=v;} }
+      if(best!=null) { guides.push({axis,value:best}); return best; }
+      return value;
+    };
+    const out={x:pick(xs,point.x,"x"),z:pick(zs,point.z,"z")};
+    if(collect) snapGuides=guides;
+    return out;
+  }
+  /* دستگیره‌های تغییر ابعاد اتاق فعال: چهار گوشه و چهار ضلع */
+  let roomDrag=null;
   function buildPoint(point) {
     const {cx,cz}=layout();
-    const result={x:snap(point.x+cx),z:snap(point.z+cz)};
+    let result={x:snap(point.x+cx),z:snap(point.z+cz)};
     if(buildTool==="wall" && startPoint) {
       if(Math.abs(result.x-startPoint.x)>=Math.abs(result.z-startPoint.z)) result.z=startPoint.z;
       else result.x=startPoint.x;
     }
+    result=smartSnap(result);
     return result;
+  }
+  function roomHandles(scale) {
+    if(buildTool!=="select" || !state) return null;
+    const entry=layout().placed.find(e=>e.room===state);
+    if(!entry) return null;
+    const w=state.width,d=state.depth,{x,z}=entry;
+    return {x,z,w,d,radius:11/scale,points:{
+      nw:{x:x-w/2,z:z-d/2},n:{x,z:z-d/2},ne:{x:x+w/2,z:z-d/2},
+      e:{x:x+w/2,z},se:{x:x+w/2,z:z+d/2},s:{x,z:z+d/2},
+      sw:{x:x-w/2,z:z+d/2},w:{x:x-w/2,z}}};
+  }
+  function applyRoomDrag(point) {
+    const {room,key,orig}=roomDrag;
+    const min=room.bath?1.5:2,max=12;
+    const left=orig.x-orig.width/2,right=orig.x+orig.width/2;
+    const top=orig.z-orig.depth/2,bottom=orig.z+orig.depth/2;
+    const world={x:point.x+layout().cx,z:point.z+layout().cz};
+    let edge={left,right,top,bottom};
+    if(key.includes("w")) edge.left=world.x;
+    if(key.includes("e")) edge.right=world.x;
+    if(key.includes("n")) edge.top=world.z;
+    if(key.includes("s")) edge.bottom=world.z;
+    /* چسبیدن لبه‌های متحرک به شبکه و لبه‌های دیگر فضاها */
+    snapGuides=[];
+    for(const axis of ["x","z"]) {
+      const kws=axis==="x"?["w","e"]:["n","s"];
+      if(!key.includes(kws[0]) && !key.includes(kws[1])) continue;
+      const value=axis==="x"?(key.includes("w")?edge.left:edge.right):(key.includes("n")?edge.top:edge.bottom);
+      let best=null,bestDist=.16;
+      for(const v of snapCandidates()[axis==="x"?"xs":"zs"]) {
+        const d=Math.abs(v-value); if(d<bestDist){bestDist=d;best=v;}
+      }
+      const grid=snap(value);
+      const chosen=best!=null?best:grid;
+      if(best!=null) snapGuides.push({axis,value:best});
+      if(axis==="x") { if(key.includes("w")) edge.left=chosen; else edge.right=chosen; }
+      else { if(key.includes("n")) edge.top=chosen; else edge.bottom=chosen; }
+    }
+    edge.left=Math.min(edge.left,right-min); edge.right=Math.max(edge.right,left+min);
+    edge.top=Math.min(edge.top,bottom-min); edge.bottom=Math.max(edge.bottom,top+min);
+    if(edge.right-edge.left>max) { if(key.includes("w")) edge.left=edge.right-max; else edge.right=edge.left+max; }
+    if(edge.bottom-edge.top>max) { if(key.includes("n")) edge.top=edge.bottom-max; else edge.bottom=edge.top+max; }
+    room.x=(edge.left+edge.right)/2; room.width=edge.right-edge.left;
+    room.z=(edge.top+edge.bottom)/2; room.depth=edge.bottom-edge.top;
+    room.items.forEach(item=>clamp(item,room));
+    roomFields();
+  }
+  /* چسبیدن آیتم در حال جابه‌جایی به دیوارها و وسایل دیگر همان اتاق */
+  function snapItem(item,room) {
+    const {width,depth}=catalog[item.kind];
+    const c=Math.abs(Math.cos(item.angle)),s=Math.abs(Math.sin(item.angle));
+    const hw=(width*c+depth*s)/2,hd=(width*s+depth*c)/2;
+    const bx={lo:room.x+item.x-hw,hi:room.x+item.x+hw};
+    const bz={lo:room.z+item.z-hd,hi:room.z+item.z+hd};
+    const xCands=[room.x-room.width/2,room.x+room.width/2,room.x-hw,room.x+hw];
+    const zCands=[room.z-room.depth/2,room.z+room.depth/2,room.z-hd,room.z+hd];
+    for(const other of room.items) {
+      if(other===item) continue;
+      const {width:ow,depth:od}=catalog[other.kind];
+      const oc=Math.abs(Math.cos(other.angle)),os=Math.abs(Math.sin(other.angle));
+      const ohw=(ow*oc+od*os)/2,ohd=(ow*os+od*oc)/2;
+      const cx2=room.x+other.x,cz2=room.z+other.z;
+      xCands.push(cx2-ohw-hw,cx2+ohw+hw,cx2-ohw+hw,cx2+ohw-hw,cx2);
+      zCands.push(cz2-ohd-hd,cz2+ohd+hd,cz2-ohd+hd,cz2+ohd-hd,cz2);
+    }
+    snapGuides=[];
+    const seek=(cands,values)=>{
+      let best=null,bestFrom=null,bestDist=.1;
+      for(const value of values) for(const v of cands) {
+        const d=Math.abs(v-value);
+        if(d<bestDist){bestDist=d;best=v;bestFrom=value;}
+      }
+      return best==null?null:{delta:best-bestFrom,at:best};
+    };
+    const gx=seek(xCands,[bx.lo,bx.hi,(bx.lo+bx.hi)/2]);
+    if(gx){item.x+=gx.delta;snapGuides.push({axis:"x",value:gx.at});}
+    const gz=seek(zCands,[bz.lo,bz.hi,(bz.lo+bz.hi)/2]);
+    if(gz){item.z+=gz.delta;snapGuides.push({axis:"z",value:gz.at});}
   }
   function commitBuild(a,b) {
     const width=Math.abs(a.x-b.x),depth=Math.abs(a.z-b.z);
@@ -1595,6 +1785,20 @@ function start() {
       startPoint=endPoint=buildPoint(point);
       plan.setPointerCapture(event.pointerId); redraw(); return;
     }
+    /* اولویت با دستگیره‌های تغییر ابعاد اتاق فعال */
+    const scaleNow=planScale(plan.clientWidth,plan.clientHeight);
+    const rh=roomHandles(scaleNow);
+    if(rh) {
+      const rhKey=Object.keys(rh.points).find(k=>
+        Math.hypot(point.x-rh.points[k].x,point.z-rh.points[k].z)<=rh.radius);
+      if(rhKey) {
+        roomDrag={room:state,key:rhKey,pointer:event.pointerId,
+          orig:{x:state.x,z:state.z,width:state.width,depth:state.depth}};
+        plan.setPointerCapture(event.pointerId);
+        status("گوشه یا ضلع را بکشید؛ به لبه‌های دیگر فضاها می‌چسبد.");
+        return;
+      }
+    }
     const handles=planHandles();
     if(handles) {
       const axis=["moveX","moveZ","rotate"].find(key=>
@@ -1639,6 +1843,21 @@ function start() {
   };
   plan.onpointerup=event=>{
     if(marquee) {endMarquee(event);return;}
+    if(roomDrag?.pointer===event.pointerId) {
+      const {room,orig}=roomDrag;
+      roomDrag=null; snapGuides=[];
+      const changed=room.x!==orig.x||room.z!==orig.z||room.width!==orig.width||room.depth!==orig.depth;
+      if(changed) {
+        if(overlaps(room,room.x,room.z,room.width,room.depth)) {
+          Object.assign(room,orig);
+          status("ابعاد جدید با اتاق دیگری هم‌پوشانی دارد.");
+        } else {
+          remember(()=>{Object.assign(room,orig);room.items.forEach(item=>clamp(item,room));});
+          status("ابعاد اتاق به‌روز شد.");
+        }
+      }
+      roomFields(); fields(); redraw(); return;
+    }
     if(wallDrag?.pointer===event.pointerId) {
       const {delta}=wallDrag;
       wallDrag=null;
@@ -1659,6 +1878,10 @@ function start() {
   };
   plan.onpointermove=event=>{
     if(marquee) {drawMarquee(event);return;}
+    if(roomDrag?.pointer===event.pointerId) {
+      applyRoomDrag(planPoint(event));
+      fields(); queueRedraw(); return;
+    }
     if(wallDrag?.pointer===event.pointerId) {
       const segment=wallSelection();
       wallDrag.delta=Math.round(((segment.horizontal?event.clientY:event.clientX)-wallDrag.start)/wallDrag.scale*100)/100;
@@ -1675,10 +1898,12 @@ function start() {
       if(drag.axis!=="moveX") drag.item.z=point.z-drag.z;
     }
     clamp(drag.item);
+    const ownerRoom=rooms.find(room=>room.items.includes(drag.item));
+    if(ownerRoom && !drag.axis) snapItem(drag.item,ownerRoom);
     objectTravel=Math.hypot(drag.item.x-drag.initialX,drag.item.z-drag.initialZ);
     fields(); queueRedraw();
   };
-  plan.onlostpointercapture=()=>{drag=startPoint=endPoint=undefined;wallDrag=null;cancelMarquee();redraw();};
+  plan.onlostpointercapture=()=>{drag=startPoint=endPoint=undefined;wallDrag=null;roomDrag=null;snapGuides=[];cancelMarquee();redraw();};
   el("resize").onclick=()=>{
     const width=el("width"),depth=el("depth");
     if(!width.reportValidity()||!depth.reportValidity()||!width.value||!depth.value) return;
