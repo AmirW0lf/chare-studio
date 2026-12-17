@@ -124,6 +124,8 @@ aside .primary, #open-scan {
   color: #f7f4ec;
 }
 aside .primary:hover, #open-scan:hover { background: var(--green-strong); border-color: var(--green-strong); color: #fff; }
+#add-to-basket { background: #bb7a2c; border-color: #bb7a2c; color: #fff; margin-top: .45rem; }
+#add-to-basket:hover { background: #a86b22; border-color: #a86b22; }
 .row, .room-tools { display: flex; gap: 8px; align-items: center; }
 .row > *, .room-tools > * { flex: 1; min-width: 0; }
 

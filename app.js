@@ -2306,6 +2306,55 @@ function start() {
     try {localStorage.setItem(storageKey,JSON.stringify({rooms,activeRoom:state.id,walls,openings,wallFinish,floorFinishes,lightLevel,lightAngle,lightTone}));status("چیدمان ذخیره شد.");}
     catch {status("مرورگر اجازهٔ ذخیره نداد.");}
   };
+  /* ثبت وسایل و متریال‌های چیدمان در سبد خرید فروشگاه */
+  el("add-to-basket").onclick=()=>{
+    const basketKey="dream-home-basket-v1";
+    let basket={};
+    try {basket=JSON.parse(localStorage.getItem(basketKey))||{};}catch{}
+    const add=(kind,qty)=>{
+      if(!catalog[kind]||qty<=0) return;
+      basket[kind]=(basket[kind]||0)+qty;
+    };
+    let pieces=0;
+    for(const room of rooms) for(const item of room.items) {add(item.kind,1);pieces++;}
+    /* متریال کف: مساحت هر اتاق با کف‌پوش انتخاب‌شده */
+    const floorKindOf=applyKey=>Object.keys(catalog).find(k=>catalog[k].surface==="floor"&&catalog[k].applyKey===applyKey);
+    for(const room of rooms) {
+      const kind=floorKindOf(room.floorFinish);
+      if(kind) add(kind,Math.ceil(room.width*room.depth));
+    }
+    for(const floor of automaticFloors()) {
+      const kind=floorKindOf(floorFinishes[floorKey(floor)]);
+      if(kind) add(kind,Math.ceil(floor.width*floor.depth));
+    }
+    /* پوشش دیوار: محیط × ارتفاع، منهای بازشوها */
+    const wallKindOf=applyKey=>Object.keys(catalog).find(k=>catalog[k].surface==="wall"&&catalog[k].applyKey===applyKey);
+    const wallAreas={};
+    const addWallArea=(applyKey,area)=>{
+      const kind=wallKindOf(applyKey);
+      if(kind) wallAreas[kind]=(wallAreas[kind]||0)+area;
+    };
+    const openingArea=opening=>opening.width*((opening.top??2.1)-(opening.bottom??0));
+    for(const room of rooms) {
+      const sides=room.wallFinishes||{};
+      const perSide={north:room.width,south:room.width,east:room.depth,west:room.depth};
+      for(const [side,len] of Object.entries(perSide)) {
+        const finish=sides[side];
+        if(!finish||!wallKindOf(finish)) continue;
+        addWallArea(finish,len*2.7);
+      }
+    }
+    for(const wall of walls) {
+      const kind=wallKindOf(wall.finish);
+      if(kind) addWallArea(wall.finish,Math.hypot(wall.a.x-wall.b.x,wall.a.z-wall.b.z)*2.7);
+    }
+    for(const [kind,area] of Object.entries(wallAreas)) add(kind,Math.ceil(area));
+    try {
+      localStorage.setItem(basketKey,JSON.stringify(basket));
+      const total=Object.values(basket).reduce((s,q)=>s+q,0);
+      status(pieces+" وسیله و متریال‌های فضا به سبد خرید اضافه شد ("+total+" قلم). برای مشاهده به فروشگاه بروید.");
+    } catch {status("مرورگر اجازهٔ ذخیره نداد.");}
+  };
   const scanDialog=el("scan-dialog"), scanCanvas=el("scan-preview");
   let scanLines=[],scanOriginal=[],scanBounds,scanFrame,scanPhoto,scanDraft,scanToken=0;
   const scanDrop=el("scan-drop");
