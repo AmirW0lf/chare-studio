@@ -126,6 +126,8 @@ aside .primary, #open-scan {
 aside .primary:hover, #open-scan:hover { background: var(--green-strong); border-color: var(--green-strong); color: #fff; }
 #add-to-basket { background: #bb7a2c; border-color: #bb7a2c; color: #fff; margin-top: .45rem; }
 #add-to-basket:hover { background: #a86b22; border-color: #a86b22; }
+.clear-btn { margin-top: .45rem; width: 100%; padding: .7rem 1rem; border-radius: 14px; border: 1.5px solid #c0564d; background: transparent; color: #b0402f; font: inherit; font-weight: 700; cursor: pointer; transition: background .2s, color .2s; }
+.clear-btn:hover { background: #b0402f; color: #fff; }
 .row, .room-tools { display: flex; gap: 8px; align-items: center; }
 .row > *, .room-tools > * { flex: 1; min-width: 0; }
 

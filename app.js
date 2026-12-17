@@ -2355,6 +2355,28 @@ function start() {
       status(pieces+" وسیله و متریال‌های فضا به سبد خرید اضافه شد ("+total+" قلم). برای مشاهده به فروشگاه بروید.");
     } catch {status("مرورگر اجازهٔ ذخیره نداد.");}
   };
+  /* پاک‌سازی کامل فضا: اتاق‌ها، وسایل، دیوارها و بازشوها — با قابلیت واگرد */
+  el("clear-all").onclick=()=>{
+    const empty=!rooms.some(r=>r.items.length)&&!walls.length&&!openings.length&&rooms.length===1;
+    if(empty) {status("فضا از قبل خالی است.");return;}
+    if(!confirm("همهٔ اتاق‌ها، وسایل، دیوارها و بازشوها پاک شود؟ این کار با دکمهٔ واگرد برگشت‌پذیر است.")) return;
+    const backup={rooms:JSON.parse(JSON.stringify(rooms)),walls:JSON.parse(JSON.stringify(walls)),
+      openings:JSON.parse(JSON.stringify(openings)),state:state.id,nextRoom,nextId};
+    rooms.splice(0,rooms.length,roomTemplate(1,{width:6,depth:5}));
+    walls.splice(0); openings.splice(0);
+    state=rooms[0]; nextRoom=2; nextId=1;
+    group.clear(); selection=null; selectedOpening=undefined;
+    remember(()=>{
+      rooms.splice(0,rooms.length,...backup.rooms.map(r=>roomTemplate(r.id,r)));
+      walls.splice(0,walls.length,...backup.walls);
+      openings.splice(0,openings.length,...backup.openings);
+      state=rooms.find(r=>r.id===backup.state)||rooms[0];
+      nextRoom=backup.nextRoom; nextId=backup.nextId;
+      syncDoorControls();
+    });
+    roomFields(); fields(); options(); syncDoorControls(); redraw();
+    status("فضا کاملاً پاک شد. برای بازگشت، دکمهٔ واگرد را بزنید.");
+  };
   const scanDialog=el("scan-dialog"), scanCanvas=el("scan-preview");
   let scanLines=[],scanOriginal=[],scanBounds,scanFrame,scanPhoto,scanDraft,scanToken=0;
   const scanDrop=el("scan-drop");

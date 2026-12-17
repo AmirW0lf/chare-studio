@@ -6,7 +6,7 @@
   <title>چاره | استودیو چیدمان</title>
   <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="stylesheet" href="studio.css?v=b26">
+  <link rel="stylesheet" href="studio.css?v=b27">
 </head>
 <body>
 <header class="studio-header">
@@ -58,6 +58,7 @@
     </details>
     <button class="primary" id="save">ذخیره روی این دستگاه</button>
     <button class="primary basket-btn" id="add-to-basket">افزودن وسایل چیدمان به سبد خرید</button>
+    <button class="danger clear-btn" id="clear-all">پاک‌سازی کامل فضا</button>
     <output id="status" role="status"></output>
     <a class="arch-link" href="architects.html">
       <strong>به کمک یک معمار نیاز دارید؟</strong>
@@ -230,7 +231,7 @@
 <script src="vendor/babylon.js"></script>
 <script src="vendor/loaders.js"></script>
 <script src="catalog.js?v=3"></script>
-<script src="app.js?v=builder26"></script>
+<script src="app.js?v=builder27"></script>
 <script>
 document.getElementById("catalog-toggle").addEventListener("click", () => {
   const panel = document.getElementById("catalog-panel");
